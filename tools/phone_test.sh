@@ -12,7 +12,7 @@ adb emu geo fix 23.7431 37.9819 250; adb logcat -c
 adb shell am start -W -n $P/.ui.MainActivity; sleep 5; shot 1-welcome; tap Start; sleep 4
 for i in 1 2 3 4 5; do adb emu geo fix 23.743$i 37.9819 250; sleep 3; done; shot 2-camera
 tap Align; shot 3-align; tap Done; tap Photo; sleep 3; shot 4-photo; adb shell ls -la /sdcard/Pictures/HorizonTag
-tap Drawn; sleep 3; shot 5-drawn; adb shell input swipe 800 1000 200 1000 400; sleep 2; shot 6-turned
+tap Summits; sleep 2; shot 4b-summits; tap Summits; tap Drawn; sleep 3; shot 5-drawn; adb shell input swipe 800 1000 200 1000 400; sleep 2; shot 6-turned
 tap List; sleep 2; shot 7-list; tap Parnitha; shot 8-card; tap "Show me"; sleep 2; shot 9-show
 tap Map; sleep 8; shot 10-map; tap Settings; shot 11-settings
 adb shell input swipe 500 1500 500 500 300; sleep 1; tap "Check now"; sleep 4; shot 12-check

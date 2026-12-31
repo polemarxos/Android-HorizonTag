@@ -131,6 +131,24 @@ class CoreTests {
         assertNull(u.parse("""{"tag_name":"v1","assets":[]}"""))
     }
 
+    @Test fun shapes() {
+        val at = Spot(37.9819, 23.7431); val s = scene(37.9819, 23.7431, 150); val near = atlas.near(at, 150)
+        val t0 = System.nanoTime(); val f = Shapes.find(land, near, at, s.eye, 150); println("shapes ${(System.nanoTime() - t0) / 1_000_000} ms, ${f.lines.size} in sight")
+        fun id(n: String, k: Kind) = near.filter { it.kind == k && it.el == n }.maxBy { it.weight }
+        fun top(n: String, k: Kind): Float { val l = f.lines[id(n, k).id]; assertNotNull("no outline for $n", l); val x = l!!.indices.filter { !l[it].isNaN() }.maxBy { l[it] }; println("$n: top ${l[x]}° at ${x * Panorama.STEP}°, ${l.count { !it.isNaN() }} columns"); return (x * Panorama.STEP).toFloat() }
+        for ((n, k) in listOf("Πάρνηθα" to Kind.Peak, "Πεντέλη" to Kind.Peak, "Υμηττός" to Kind.Peak, "Αιγάλεω" to Kind.Peak, "Κιθαιρώνας" to Kind.Peak, "Σαλαμίνα" to Kind.Island, "Αίγινα" to Kind.Island))
+            assertTrue(n, abs(Geo.turn(top(n, k).toDouble(), s.find(n, k)!!.az)) < 9)
+        // A lower summit belongs to its mountain, a mountain on a small island to the island
+        assertEquals(id("Πάρνηθα", Kind.Peak).id, f.of(near.first { it.el == "Κυρά" && it.height == 1160 }))
+        assertEquals(id("Αίγινα", Kind.Island).id, f.of(id("Όρος (Ελλάνιο)", Kind.Peak)))
+        // An outline is never above the skyline
+        val p = viewer.panorama(at, s.eye); for (l in f.lines.values) for (x in l.indices step 7) if (!l[x].isNaN()) assertTrue(l[x] < p.skyline[x] + 0.6f)
+        val o = places.filter { it.main && Geo.distance(it.spot, Spot(40.0856, 22.3586)) < 9000 }.map { it.el }; println("main around Olympus: $o")
+        println("mountains ${places.count { it.main && it.country == "GR" }} of ${places.count { it.kind == Kind.Peak && it.country == "GR" }}")
+        assertTrue(places.first { it.el == "Όλυμπος" && it.height == 2918 }.main); assertFalse(places.first { it.el == "Σκολιό" }.main)
+        val c = Hues.assign((1L..40L).associateWith { it * 9.0 }).values.toList(); for (i in 1 until c.size) assertNotEquals(c[i], c[i - 1])
+    }
+
     @Test fun data() {
         for (n in listOf("Όλυμπος", "Ταΰγετος", "Ψηλορείτης", "Παρνασσός", "Γράμμος", "Τύμφη", "Λυκαβηττός")) assertTrue(n, places.any { it.kind == Kind.Peak && it.el == n })
         for (n in listOf("Κρήτη", "Εύβοια", "Ύδρα", "Σπέτσες", "Παξοί|Παξός", "Μύκονος", "Καστελλόριζο|Μεγίστη", "Γαύδος", "Ψαρά", "Θηρασία", "Δήλος", "Σκιάθος", "Πάτμος", "Χάλκη", "Νίσυρος", "Ανάφη", "Σίκινος", "Φολέγανδρος", "Κίμωλος"))

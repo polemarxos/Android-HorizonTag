@@ -58,7 +58,6 @@
     <string name="many">Πολλά</string>
     <string name="set_above">Πόσο ψηλά είσαι από το έδαφος</string>
     <string name="set_above_note">Για μπαλκόνι, ταράτσα ή πύργο.</string>
-    <string name="set_skyline">Περίγραμμα βουνών πάνω στην κάμερα</string>
     <string name="set_scale">Άνοιγμα της κάμερας</string>
     <string name="set_scale_note">Άλλαξέ το μόνο αν τα ονόματα ταιριάζουν στη μέση της οθόνης αλλά όχι στις άκρες.</string>
     <string name="about_title">Σχετικά</string>
@@ -92,4 +91,7 @@
     <string name="update_now">Ενημέρωση</string>
     <string name="later">Αργότερα</string>
     <string name="update_failed">Η ενημέρωση δεν κατέβηκε</string>
+    <string name="summits">Κορυφές</string>
+    <string name="set_colours">Χρωματιστό περίγραμμα</string>
+    <string name="set_colours_note">Κάθε βουνό και νησί έχει το ίδιο χρώμα στο περίγραμμα και στο όνομά του.</string>
 </resources>

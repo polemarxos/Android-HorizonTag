@@ -18,7 +18,7 @@ class Atlas(private val base: Volume, volumes: List<Volume>) {
     init {
         // Everything of the app's own data, and the best known places of the downloaded countries
         for (t in base.tiles) tile(t)
-        tops = volumes.flatMap { v -> v.open("top.bin")?.let(Places::read).orEmpty().filter { owner[(it.id / 1_000_000).toInt()] === v } }
+        tops = volumes.flatMap { v -> v.open("top.bin")?.let(Places::read)?.let(Places::oneName).orEmpty().filter { owner[(it.id / 1_000_000).toInt()] === v } }
     }
 
     private fun tileOf(name: String): Int? {
@@ -26,7 +26,7 @@ class Atlas(private val base: Volume, volumes: List<Volume>) {
         return key(m.groupValues[1].toInt(), m.groupValues[2].toInt())
     }
 
-    private fun tile(k: Int): List<Place> = loaded.getOrPut(k) { owner[k]?.open?.invoke("places/${k / 1000}_${k % 1000 - 500}.bin")?.let(Places::read).orEmpty() }
+    private fun tile(k: Int): List<Place> = loaded.getOrPut(k) { owner[k]?.open?.invoke("places/${k / 1000}_${k % 1000 - 500}.bin")?.let(Places::read)?.let(Places::oneName).orEmpty() }
 
     fun covers(s: Spot) = keyAt(s) in owner
 

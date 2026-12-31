@@ -102,10 +102,14 @@ fun ViewScreen(m: Model, wide: Boolean) {
     val least = floatArrayOf(13f, 6f, 2.5f)[m.density]
     // Tags are placed again only when the zoom changes clearly
     val step = Math.round(kotlin.math.ln(focal.toDouble()) / 0.04).toInt()
-    val tags = remember(scene, m.peaks, m.islands, m.villages, m.density, step, painter, wide) {
-        val list = scene?.visible.orEmpty().filter { m.shows(it.place.kind) && it.score * minOf(cam.zoom, 4f) >= least }
-        Labels.arrange(list, (Math.exp(step * 0.04) * Math.PI / 180).toFloat(), painter.tagHeight, painter.gap, if (wide) 2 else 6, painter::width)
+    val tags = remember(scene, m.peaks, m.summits, m.islands, m.villages, m.density, step, painter, wide) {
+        val list = scene?.visible.orEmpty().filter { m.shows(it.place) && it.score * minOf(cam.zoom, 4f) >= least }
+        Labels.arrange(list, (Math.exp(step * 0.04) * Math.PI / 180).toFloat(), painter.tagHeight, painter.gap, if (wide) 3 else 6, painter::width)
     }
+    // One colour for each mountain or island, the same on its outline and its tag
+    val shapes = m.shapes.takeIf { m.colours }
+    val hues = remember(tags, shapes) { if (shapes == null) emptyMap() else Hues.assign(tags.filter { it.seen.place.kind != Kind.Village }.groupBy { shapes.of(it.seen.place) }.mapValues { (id, l) -> (l.firstOrNull { it.seen.place.id == id } ?: l.first()).seen.az }) }
+    val dress = remember(shapes, hues) { if (shapes == null) null else Dress(shapes, hues) }
     fun lens(w: Float, h: Float) = Lens(m.compass.r, m.declination() + m.fixAz, if (drawn) 0.0 else m.fixAlt.toDouble(), w, h, focal)
     var bar by remember { mutableFloatStateOf(0f) }
     val snack = remember { SnackbarHostState() }; val scope = rememberCoroutineScope()
@@ -124,7 +128,7 @@ fun ViewScreen(m: Model, wide: Boolean) {
             .pointerInput(painter) { detectTapGestures { m.picked = painter.tapped(it.x, it.y) } }) {
             @Suppress("UNUSED_EXPRESSION") m.compass.tick
             val g = lens(this.size.width, this.size.height); val head = m.heading()
-            drawIntoCanvas { c -> paint(c.nativeCanvas, painter, g, m, tags, head, drawn, align, bar) }
+            drawIntoCanvas { c -> paint(c.nativeCanvas, painter, g, m, tags, dress, head, drawn, align, bar) }
         }
 
         // Top: compass and choices
@@ -157,7 +161,7 @@ fun ViewScreen(m: Model, wide: Boolean) {
                     if (scene != null) Round(Icons.Default.PhotoCamera, stringResource(R.string.photo)) {
                         val under = if (drawn) null else cam.view?.bitmap
                         val b = under?.copy(Bitmap.Config.ARGB_8888, true) ?: Bitmap.createBitmap(size.x.toInt().coerceAtLeast(1), size.y.toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
-                        paint(android.graphics.Canvas(b), painter, lens(b.width.toFloat(), b.height.toFloat()), m, tags, m.heading(), drawn, false, 0f)
+                        paint(android.graphics.Canvas(b), painter, lens(b.width.toFloat(), b.height.toFloat()), m, tags, dress, m.heading(), drawn, false, 0f)
                         scope.launch {
                             val uri = withContext(Dispatchers.IO) { save(ctx, b) }
                             if (uri == null) snack.showSnackbar(ctx.getString(R.string.save_failed))
@@ -167,7 +171,7 @@ fun ViewScreen(m: Model, wide: Boolean) {
                     }
                 }
                 if (pick != null) PlaceCard(m, pick, say, false, Modifier.widthIn(max = 520.dp)) { m.picked = null }
-                else if (scene != null && !wide) Text(stringResource(R.string.status, say.meters(scene.eye), scene.visible.count { m.shows(it.place.kind) }), color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                else if (scene != null && !wide) Text(stringResource(R.string.status, say.meters(scene.eye), scene.visible.count { m.shows(it.place) }), color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xB3101E29)).padding(horizontal = 12.dp, vertical = 6.dp))
             }
         }
@@ -194,11 +198,11 @@ fun ViewScreen(m: Model, wide: Boolean) {
 
 private fun focalNow(size: Offset, drawn: Boolean, cam: Cam, m: Model) = if (size.x > 0) Lens.focal(size.x, size.y, if (drawn) 62f else cam.fov, cam.zoom * (1 - m.scale / 100f)) else 1000f
 
-private fun paint(c: android.graphics.Canvas, p: Painter, g: Lens, m: Model, tags: List<Tag>, head: Double, drawn: Boolean, align: Boolean, top: Float) {
+private fun paint(c: android.graphics.Canvas, p: Painter, g: Lens, m: Model, tags: List<Tag>, dress: Dress?, head: Double, drawn: Boolean, align: Boolean, top: Float) {
     val pano = m.pano; val pic = m.picture
     if (drawn) { if (pic != null) p.land(c, g, pic, head) else c.drawColor(0xFF17475E.toInt()) }
-    else if (pano != null && (align || m.outline)) p.skyline(c, g, pano, head, align)
-    if (!align) p.tags(c, g, tags, m.picked, top)
+    else if (pano != null && align) p.skyline(c, g, pano, head, true)
+    if (!align) { if (dress != null) p.outlines(c, g, dress, head, m.picked?.let { dress.shapes.of(it.place) }); p.tags(c, g, tags, m.picked, top, dress) }
 }
 
 private fun save(ctx: Context, b: Bitmap): Uri? = try {

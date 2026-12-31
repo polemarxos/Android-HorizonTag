@@ -1,5 +1,11 @@
 # HorizonTag
 
+## 1.1.0
+
+- Only the names of the mountains: "Mount Olympus" and not each of its summits. The new button "Summits" brings those back
+- Every mountain and island has its own colour, the same on its outline and on its name
+- 27 more Greek mountains with the name people use, such as Lakmos, Voio, Kirfi and Pastra
+
 ## 1.0.0
 
 - Hold up the phone and see the names of mountains, islands and villages, with their distance and height

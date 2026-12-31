@@ -15,6 +15,13 @@ class Place(
     val el: String, val en: String, val subEl: String, val subEn: String, val coast: Coast?,
 ) {
     fun name(greek: Boolean) = if (greek) el else en
+    /** A mountain, and not one of the lower summits of a mountain. Known from how much it stands out. */
+    var main = standsOut()
+    private fun standsOut(): Boolean {
+        if (kind != Kind.Peak) return false
+        val out = weight - 0.15f * height
+        return coast != null || out >= 100 && out >= 0.35f * height || out >= 250 && country != "GR" && country != "CY"
+    }
     fun sub(greek: Boolean) = if (greek) subEl else subEn
     /** Both languages without accents, for the search. */
     val key: String by lazy { plain("$el $en $subEl $subEn") }
@@ -23,6 +30,13 @@ class Place(
 fun plain(s: String): String = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase().replace('ς', 'σ')
 
 object Places {
+    /** Summits side by side are one mountain: only the best known keeps its name. */
+    fun oneName(l: List<Place>): List<Place> {
+        val kept = ArrayList<Place>()
+        for (p in l.filter { it.main }.sortedByDescending { it.weight }) if (kept.any { Geo.distance(it.spot, p.spot) < 1600 }) p.main = false else kept += p
+        return l
+    }
+
     fun read(raw: InputStream): List<Place> = DataInputStream(GZIPInputStream(raw, 65536).buffered(65536)).use { s ->
         fun spot() = Spot(s.readInt() / 1e5, s.readInt() / 1e5)
         List(s.readInt()) {

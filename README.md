@@ -12,6 +12,8 @@
 ## Ελληνικά
 
 - Τα ονόματα γράφονται πάνω στην κάμερα ή σε σχεδιασμένο τοπίο.
+- Κάθε βουνό και νησί έχει δικό του χρώμα, ίδιο στο περίγραμμα και στο όνομά του.
+- Γράφει το όνομα του βουνού· με το κουμπί **Κορυφές** και κάθε κορυφή του.
 - Δείχνει μόνο όσα φαίνονται στ' αλήθεια: υπολογίζει το ανάγλυφο και την καμπυλότητα της Γης.
 - Η Ελλάδα και η Κύπρος είναι μέσα και δουλεύουν χωρίς ίντερνετ. Άλλες χώρες της Ευρώπης κατεβαίνουν μία φορά: **Ρυθμίσεις → Άλλες χώρες**.
 - Κράτα το δάχτυλο σε ένα σημείο του χάρτη για να δεις τη θέα από εκεί.
@@ -22,6 +24,8 @@
 ## English
 
 - Names over the camera or over a drawn landscape.
+- Every mountain and island has its own colour, the same on its outline and its name.
+- Shows the name of the mountain; the button **Summits** adds each of its summits.
 - Shows only what is really in sight: it works with the terrain and the curve of the Earth.
 - Greece and Cyprus are inside and work without internet. Other countries of Europe are downloaded once: **Settings → Other countries**.
 - Hold your finger on a spot of the map to see the view from there.

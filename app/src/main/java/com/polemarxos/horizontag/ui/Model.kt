@@ -49,6 +49,7 @@ class Model(app: Application) : AndroidViewModel(app), LocationListener {
     var scene by mutableStateOf<Scene?>(null); private set
     var pano by mutableStateOf<Panorama?>(null); private set
     var picture by mutableStateOf<Bitmap?>(null); private set
+    var shapes by mutableStateOf<Shapes?>(null); private set
     var busy by mutableStateOf(false); private set
     var picked by mutableStateOf<Seen?>(null)
     var results by mutableStateOf<List<Seen>?>(null); private set
@@ -58,7 +59,9 @@ class Model(app: Application) : AndroidViewModel(app), LocationListener {
     var islands by saved("islands", true)
     var villages by saved("villages", true)
     var drawn by saved("drawn", false)
-    var outline by saved("outline", false)
+    /** Also the lower summits of the mountains. */
+    var summits by saved("summits", false)
+    var colours by saved("colours", true)
     var maxKm by savedInt("km", 150) { compute() }
     var density by savedInt("density", 1)
     var above by savedInt("above", 2) { compute() }
@@ -71,6 +74,7 @@ class Model(app: Application) : AndroidViewModel(app), LocationListener {
     val spot: Spot? get() = from?.spot ?: here
     val covered: Boolean get() = spot?.let { s -> Atlas.keyAt(s) in Atlas.BASE || installed.any { Atlas.keyAt(s) in it.tiles } } ?: true
 
+    fun shows(p: Place) = when (p.kind) { Kind.Peak -> if (p.main) peaks else summits; Kind.Island -> islands; Kind.Village -> villages }
     fun shows(k: Kind) = when (k) { Kind.Peak -> peaks; Kind.Island -> islands; Kind.Village -> villages }
     fun toggle(k: Kind) { when (k) { Kind.Peak -> peaks = !peaks; Kind.Island -> islands = !islands; Kind.Village -> villages = !villages } }
 
@@ -81,25 +85,27 @@ class Model(app: Application) : AndroidViewModel(app), LocationListener {
     private var job: Job? = null
     fun compute() {
         val at = spot ?: return
-        if (!covered) { scene = null; pano = null; picture = null; return }
+        if (!covered) { scene = null; pano = null; picture = null; shapes = null; return }
         job?.cancel(); busy = true
         job = viewModelScope.launch {
             val s = withContext(Dispatchers.Default) { build(at) }
             scene = s; picked = picked?.let { p -> withContext(Dispatchers.Default) { viewer.look(p.place, at, s.eye) } }
             val p = withContext(Dispatchers.Default) { viewer.panorama(at, s.eye) }
             val b = withContext(Dispatchers.Default) { p.bitmap() }
-            pano = p; picture = b; busy = false
+            pano = p; picture = b; shapes = null; busy = false
+            shapes = withContext(Dispatchers.Default) { find(at, s.eye) }
         }
     }
     private fun build(at: Spot): Scene {
         val a = atlas(); a.land.trim(at, maxOf(maxKm, 200))
         return Viewer(a.land).scene(a.near(at, maxKm), at, above.toDouble(), maxKm)
     }
+    private fun find(at: Spot, eye: Double): Shapes { val a = atlas(); return Shapes.find(a.land, a.near(at, maxKm), at, eye, maxKm) }
     private fun Panorama.bitmap() = Bitmap.createBitmap(pixels, Panorama.W, Panorama.H, Bitmap.Config.ARGB_8888)
 
     /** For screenshots and tests: everything at once, on this thread. */
     fun computeNow(l: Lookout, stand: Boolean = false) {
-        if (stand) here = l.spot else from = l; val s = build(l.spot); scene = s; val p = viewer.panorama(l.spot, s.eye); pano = p; picture = p.bitmap()
+        if (stand) here = l.spot else from = l; val s = build(l.spot); scene = s; val p = viewer.panorama(l.spot, s.eye); pano = p; picture = p.bitmap(); shapes = find(l.spot, s.eye)
     }
 
     /** For screenshots: no message about the missing compass. */

@@ -93,6 +93,11 @@ class Screens {
     @Config(qualifiers = "en-w400dp-h870dp-xxhdpi") @Test fun t5() = one(5, true)
     @Config(qualifiers = "en-w400dp-h870dp-xxhdpi") @Test fun t6() = one(6, true)
 
+    @Test fun f1() = shoot("f1_summits", wt, 222.0) { it.summits = true }
+    @Test fun f2() = shoot("f2_plain", wt, 222.0) { it.colours = false }
+    @Test fun f3() = shoot("f3_naxos", Lookout(Spot(37.0310, 25.4310), "Νάξος", "Naxos"), 215.0, 0.0)
+    @Test fun f4() = shoot("f4_chania", Lookout(Spot(35.5180, 24.0180), "Χανιά", "Chania"), 185.0, 3.0)
+
     @Test fun search() {
         val m = Model(ApplicationProvider.getApplicationContext<Application>()); m.computeNow(lyc)
         fun first(q: String) = m.find(plain(q), lyc.spot).first().place.el

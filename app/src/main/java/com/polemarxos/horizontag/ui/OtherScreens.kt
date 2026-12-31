@@ -55,8 +55,8 @@ fun ListScreen(m: Model) {
     var open by remember { mutableStateOf<Seen?>(null) }
     LaunchedEffect(q, m.scene) { m.search(q) }
     val found = m.results
-    val list = remember(found, m.scene, near, all, m.peaks, m.islands, m.villages) {
-        found ?: m.scene?.items.orEmpty().filter { (all || it.visible) && m.shows(it.place.kind) }.let { l -> if (near) l.sortedBy { it.meters } else l }
+    val list = remember(found, m.scene, near, all, m.peaks, m.summits, m.islands, m.villages) {
+        found ?: m.scene?.items.orEmpty().filter { (all || it.visible) && m.shows(it.place) }.let { l -> if (near) l.sortedBy { it.meters } else l }
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.statusBarsPadding()) {
@@ -109,7 +109,7 @@ private class Dots(private val m: Model, private val say: Say, private val dp: F
             used += android.graphics.RectF(x - 10 * dp, y - 10 * dp, x + 10 * dp, y + 10 * dp)
         }
         for (s in m.scene?.visible.orEmpty()) {
-            if (!m.shows(s.place.kind)) continue
+            if (!m.shows(s.place)) continue
             pr.toPixels(GeoPoint(s.place.spot.lat, s.place.spot.lon), pt); val x = pt.x.toFloat(); val y = pt.y.toFloat()
             if (x < 0 || y < 0 || x > map.width || y > map.height) continue
             val n = s.place.name(say.greek); val w = text.measureText(n) / 2 + 3 * dp
@@ -146,7 +146,7 @@ fun MapScreen(m: Model) {
                 overlays += Dots(m, say, dp) { open = it }
                 onResume(); map.value = this
             }
-        }, Modifier.fillMaxSize(), onRelease = { it.onPause(); it.onDetach() }, update = { m.scene; m.peaks; m.islands; m.villages; it.invalidate() })
+        }, Modifier.fillMaxSize(), onRelease = { it.onPause(); it.onDetach() }, update = { m.scene; m.peaks; m.summits; m.islands; m.villages; it.invalidate() })
         Column(Modifier.statusBarsPadding().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             KindChips(m, Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp))
             Text(stringResource(R.string.map_hint), color = Color.White, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xD9101E29)).padding(10.dp, 6.dp))
@@ -172,8 +172,11 @@ fun SettingsScreen(m: Model) {
         Choice(stringResource(R.string.set_density), null, listOf(0 to stringResource(R.string.few), 1 to stringResource(R.string.normal), 2 to stringResource(R.string.many)), m.density) { m.density = it }
         Choice(stringResource(R.string.set_above), stringResource(R.string.set_above_note), listOf(2, 10, 20, 50).map { it to say.meters(it) }, m.above) { m.above = it }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.set_skyline), Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.titleMedium, color = Color(0xFFEFF4F7))
-            Switch(m.outline, { m.outline = it })
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(R.string.set_colours), style = MaterialTheme.typography.titleMedium, color = Color(0xFFEFF4F7))
+                Text(stringResource(R.string.set_colours_note), style = MaterialTheme.typography.bodySmall, color = Muted)
+            }
+            Switch(m.colours, { m.colours = it })
         }
         Column {
             Row { Text(stringResource(R.string.set_scale), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color(0xFFEFF4F7)); Text(if (m.scale > 0) "+${m.scale}%" else "${m.scale}%", color = Amber, fontWeight = FontWeight.SemiBold) }

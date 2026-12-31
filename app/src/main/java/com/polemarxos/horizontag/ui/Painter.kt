@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import com.polemarxos.horizontag.core.Kind
 import com.polemarxos.horizontag.core.Panorama
 import com.polemarxos.horizontag.core.Seen
+import com.polemarxos.horizontag.core.Shapes
 import com.polemarxos.horizontag.core.Tag
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -47,6 +48,13 @@ class Lens(private val r: FloatArray, private val shift: Double, private val lif
     }
 }
 
+/** The outlines and the colour of each. */
+class Dress(val shapes: Shapes, private val hues: Map<Long, Int>) {
+    val drawn = hues.keys.filter { it in shapes.lines }
+    fun hue(id: Long) = hues[id] ?: 0xFFFFFFFF.toInt()
+    fun of(s: Seen) = if (s.place.kind == Kind.Village) 0xFFDCE6EA.toInt() else hue(shapes.of(s.place))
+}
+
 /** Draws names, outline and the drawn land. Used on screen and for photos. */
 class Painter(private val dp: Float, private val greek: Boolean, private val info: (Seen) -> String) {
     private val bold = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -69,7 +77,8 @@ class Painter(private val dp: Float, private val greek: Boolean, private val inf
 
     fun tapped(x: Float, y: Float): Seen? = hits.lastOrNull { (t, c) -> kotlin.math.abs(x - c[0]) < t.width / 2 + 4 * dp && kotlin.math.abs(y - c[1]) < tagHeight / 2 + 4 * dp }?.first?.seen
 
-    fun tags(c: Canvas, g: Lens, tags: List<Tag>, picked: Seen?, top: Float) {
+    fun tags(c: Canvas, g: Lens, tags: List<Tag>, picked: Seen?, top: Float, dress: Dress? = null) {
+        fun hue(s: Seen) = dress?.of(s) ?: tint(s.place.kind)
         hits.clear()
         val shown = ArrayList<Pair<Tag, FloatArray>>()
         val list = if (picked != null && tags.none { it.seen.place.id == picked.place.id }) tags + Tag(picked, width(picked), 0) else tags
@@ -85,19 +94,19 @@ class Painter(private val dp: Float, private val greek: Boolean, private val inf
         for ((t, a) in shown) {
             val sel = t.seen.place.id == on
             line.strokeWidth = 3 * dp; line.color = 0x66000000; c.drawLine(a[0], a[1], a[2], a[3], line)
-            line.strokeWidth = 1.4f * dp; line.color = if (sel) PICK else 0xE6FFFFFF.toInt(); c.drawLine(a[0], a[1], a[2], a[3], line)
+            line.strokeWidth = 1.4f * dp; line.color = if (dress != null) hue(t.seen) else if (sel) PICK else 0xE6FFFFFF.toInt(); c.drawLine(a[0], a[1], a[2], a[3], line)
         }
         for ((t, a) in shown) {
             fill.color = 0x99000000.toInt(); c.drawCircle(a[0], a[1], 4.6f * dp, fill)
-            fill.color = tint(t.seen.place.kind); c.drawCircle(a[0], a[1], 3.4f * dp, fill)
+            fill.color = hue(t.seen); c.drawCircle(a[0], a[1], 3.4f * dp, fill)
         }
         for ((t, a) in shown) {
             val sel = t.seen.place.id == on; val hw = t.width / 2; val hh = tagHeight / 2
             c.save(); c.translate(a[2], a[3]); c.rotate(g.roll)
             fill.color = if (sel) 0xFF14303F.toInt() else 0xF0101E29.toInt()
             c.drawRoundRect(-hw, -hh, hw, hh, 7 * dp, 7 * dp, fill)
-            if (sel) { line.color = PICK; line.strokeWidth = 1.6f * dp; c.drawRoundRect(-hw, -hh, hw, hh, 7 * dp, 7 * dp, line) }
-            fill.color = tint(t.seen.place.kind)
+            if (sel || dress != null && t.seen.place.kind != Kind.Village) { line.color = if (sel) -1 else hue(t.seen); line.strokeWidth = (if (sel) 2.2f else 1.3f) * dp; c.drawRoundRect(-hw, -hh, hw, hh, 7 * dp, 7 * dp, line) }
+            fill.color = hue(t.seen)
             glyph(c, t.seen.place.kind, -hw + 8.5f * dp, -hh + 11.5f * dp)
             c.drawText(title(t.seen), -hw + 16 * dp, -hh + 16 * dp, name)
             c.drawText(text(t.seen), -hw + 16 * dp, -hh + 30 * dp, small)
@@ -113,6 +122,25 @@ class Painter(private val dp: Float, private val greek: Boolean, private val inf
             Kind.Peak -> { path.rewind(); path.moveTo(x - s, y + s); path.lineTo(x, y - s); path.lineTo(x + s, y + s); path.close(); c.drawPath(path, fill) }
             Kind.Island -> { c.drawArc(x - s, y - s * 0.9f, x + s, y + s * 1.1f, 180f, 180f, true, fill); c.drawRoundRect(x - s * 1.2f, y + s * 0.4f, x + s * 1.2f, y + s * 0.9f, s, s, fill) }
             Kind.Village -> c.drawRect(x - s * 0.8f, y - s * 0.8f, x + s * 0.8f, y + s * 0.8f, fill)
+        }
+    }
+
+    /** The upper edge of each mountain and island in its own colour; the [chosen] one is thicker. */
+    fun outlines(c: Canvas, g: Lens, dress: Dress, centre: Double, chosen: Long?) {
+        val span = Math.toDegrees(kotlin.math.atan((hypot(g.w, g.h) / 2 / g.f).toDouble())) + 2; val w = Panorama.W
+        val from = ((centre - span) / Panorama.STEP).toInt(); val to = ((centre + span) / Panorama.STEP).toInt()
+        for (id in dress.drawn.sortedBy { it == chosen }) {
+            val a = dress.shapes.lines.getValue(id); path.rewind(); var last = Float.NaN; var any = false
+            for (x in from..to) {
+                val v = a[Math.floorMod(x, w)]
+                if (v.isNaN() || !g.at((x + 0.5) * Panorama.STEP, v.toDouble(), p)) { last = Float.NaN; continue }
+                if (last.isNaN() || kotlin.math.abs(v - last) > 0.8f) path.moveTo(p[0], p[1]) else { path.lineTo(p[0], p[1]); any = true }
+                last = v
+            }
+            if (!any) continue
+            val k = if (id == chosen) 1.7f else 1f
+            line.color = 0x8C000000.toInt(); line.strokeWidth = (2.8f * k + 1.8f) * dp; c.drawPath(path, line)
+            line.color = dress.hue(id); line.strokeWidth = 2.8f * k * dp; c.drawPath(path, line)
         }
     }
 

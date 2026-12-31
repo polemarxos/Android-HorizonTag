@@ -58,7 +58,6 @@
     <string name="many">Many</string>
     <string name="set_above">How high above the ground you are</string>
     <string name="set_above_note">For a balcony, a rooftop or a tower.</string>
-    <string name="set_skyline">Mountain outline over the camera</string>
     <string name="set_scale">Camera width</string>
     <string name="set_scale_note">Change it only if names fit in the middle of the screen but not at the edges.</string>
     <string name="about_title">About</string>
@@ -92,4 +91,7 @@
     <string name="update_now">Update</string>
     <string name="later">Later</string>
     <string name="update_failed">The update could not be downloaded</string>
+    <string name="summits">Summits</string>
+    <string name="set_colours">Coloured outlines</string>
+    <string name="set_colours_note">Each mountain and island has the same colour on its outline and its name.</string>
 </resources>

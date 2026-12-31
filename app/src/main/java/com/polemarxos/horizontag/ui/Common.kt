@@ -68,9 +68,9 @@ fun Mark(k: Kind, size: Dp = 14.dp) = Canvas(Modifier.size(size)) {
 
 @Composable
 fun KindChips(m: Model, modifier: Modifier = Modifier) = Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-    for (k in Kind.entries) {
-        val on = m.shows(k)
-        FilterChip(on, { m.toggle(k) }, { Text(stringResource(k.plural), maxLines = 1) }, leadingIcon = { Mark(k) },
+    for ((k, small) in listOf(Kind.Peak to false, Kind.Peak to true, Kind.Island to false, Kind.Village to false)) {
+        val on = if (small) m.summits else m.shows(k)
+        FilterChip(on, { if (small) m.summits = !m.summits else m.toggle(k) }, { Text(stringResource(if (small) R.string.summits else k.plural), maxLines = 1) }, leadingIcon = { Mark(k, if (small) 9.dp else 14.dp) },
             colors = FilterChipDefaults.filterChipColors(containerColor = Color(0xB3101E29), labelColor = Muted, selectedContainerColor = Color(0xF02A4A5E), selectedLabelColor = Color.White),
             border = FilterChipDefaults.filterChipBorder(true, on, borderColor = Color(0x55FFFFFF), selectedBorderColor = Color.Transparent))
     }
