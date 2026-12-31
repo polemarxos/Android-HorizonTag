@@ -1,0 +1,47 @@
+name: Phone test
+# The signed release app on a virtual phone: every screen, a photo and a country download
+on:
+  workflow_dispatch:
+  push:
+    branches: [phone-test]
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Signed app
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+          PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p keystore; printf %s "$KEY" | base64 -d > keystore/release.jks; printf %s "$PASS" > keystore/password.txt
+          chmod +x gradlew; ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/*.apk HorizonTag.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs HorizonTag.apk | grep 0674331c6fda0b93b458b41b6cc954bca99d388706ccd8aab61543b41d59b863
+      - name: Faster virtual phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back virtualscene
+          script: ./tools/phone_test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.api }}
+          path: shots
