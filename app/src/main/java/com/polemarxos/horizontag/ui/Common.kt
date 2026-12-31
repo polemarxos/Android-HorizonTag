@@ -99,7 +99,7 @@ fun Welcome(m: Model) {
 @Composable
 fun PlaceCard(m: Model, s: Seen, say: Say, showMe: Boolean, modifier: Modifier = Modifier, onClose: () -> Unit) {
     val ctx = LocalContext.current; val p = s.place
-    Surface(color = Color(0xF5142633), contentColor = Color(0xFFEFF4F7), shape = RoundedCornerShape(18.dp), modifier = modifier.fillMaxWidth()) {
+    Surface(color = Color(0xFF142633), contentColor = Color(0xFFEFF4F7), shape = RoundedCornerShape(18.dp), modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, top = 8.dp, end = 6.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Mark(p.kind, 18.dp); Spacer(Modifier.width(10.dp))
