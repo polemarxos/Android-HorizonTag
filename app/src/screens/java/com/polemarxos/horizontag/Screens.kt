@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -97,6 +98,14 @@ class Screens {
     @Test fun f2() = shoot("f2_plain", wt, 222.0) { it.colours = false }
     @Test fun f3() = shoot("f3_naxos", Lookout(Spot(37.0310, 25.4310), "Νάξος", "Naxos"), 215.0, 0.0)
     @Test fun f4() = shoot("f4_chania", Lookout(Spot(35.5180, 24.0180), "Χανιά", "Chania"), 185.0, 3.0)
+
+    private fun camera() = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>()).grantPermissions(android.Manifest.permission.CAMERA)
+    private fun aligning(file: String, font: Float, name: String) { camera(); shoot(file, null, font = font) { it.computeNow(lyc, true); it.compass.point(48.0, 2.0) }
+        compose.onNode(androidx.compose.ui.test.hasContentDescription(name)).performClick(); repeat(12) { compose.mainClock.advanceTimeByFrame() }
+        compose.onRoot().captureRoboImage("build/shots/$file.png") }
+    @Test fun g2() = aligning("g2_align", 1f, "Ευθυγράμμιση")
+    @Config(qualifiers = "el-w320dp-h640dp-xhdpi") @Test fun g3() = aligning("g3_small_align", 1.3f, "Ευθυγράμμιση")
+    @Test fun g1() { camera(); shoot("g1_fitted", null) { it.computeNow(lyc, true); it.fitted = true } }
 
     @Test fun search() {
         val m = Model(ApplicationProvider.getApplicationContext<Application>()); m.computeNow(lyc)

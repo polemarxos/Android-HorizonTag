@@ -32,6 +32,12 @@
     <string name="align">Ευθυγράμμιση</string>
     <string name="photo">Φωτογραφία</string>
     <string name="align_text">Σύρε την εικόνα μέχρι η κίτρινη γραμμή να πέσει πάνω στα βουνά.</string>
+    <string name="fit">Αυτόματα</string>
+    <string name="fit_ok">Η γραμμή έπεσε πάνω στα βουνά</string>
+    <string name="fit_failed">Δεν ξεχωρίζουν καθαρά τα βουνά. Σύρε τη γραμμή με το δάχτυλο.</string>
+    <string name="fitted">ευθυγραμμισμένο</string>
+    <string name="set_fit">Αυτόματη ευθυγράμμιση</string>
+    <string name="set_fit_note">Βρίσκει τα βουνά στην εικόνα της κάμερας και διορθώνει την πυξίδα. Η εικόνα μένει στο κινητό.</string>
     <string name="done">Έτοιμο</string>
     <string name="reset">Μηδενισμός</string>
     <string name="compass_low">Η πυξίδα δεν είναι ακριβής. Κούνησε το κινητό σχηματίζοντας ένα 8, μακριά από μέταλλα.</string>

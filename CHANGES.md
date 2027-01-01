@@ -1,5 +1,10 @@
 # HorizonTag
 
+## 1.2.0
+
+- The line finds the mountains by itself: the app compares its outline with the camera picture and corrects the compass
+- "Automatic" button in Align, and a switch in Settings
+
 ## 1.1.0
 
 - Only the names of the mountains: "Mount Olympus" and not each of its summits. The new button "Summits" brings those back

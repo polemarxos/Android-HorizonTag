@@ -79,6 +79,7 @@ class Cam {
     val maxZoom get() = (camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 8f).coerceAtMost(12f)
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ViewScreen(m: Model, wide: Boolean) {
     val ctx = LocalContext.current; val say = rememberSay(); val dp = LocalDensity.current.density
@@ -113,6 +114,10 @@ fun ViewScreen(m: Model, wide: Boolean) {
     fun lens(w: Float, h: Float) = Lens(m.compass.r, m.declination() + m.fixAz, if (drawn) 0.0 else m.fixAlt.toDouble(), w, h, focal)
     var bar by remember { mutableFloatStateOf(0f) }
     val snack = remember { SnackbarHostState() }; val scope = rememberCoroutineScope()
+    val matcher = remember { Matcher() }
+    var looking by remember { mutableStateOf(false) }
+    val lively = rememberUpdatedState(focal)
+    if (!drawn && m.autoFit && !m.byHand && !looking) LaunchedEffect(m.pano) { matcher.watch(m, cam) { lively.value } }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (!drawn) CameraView(cam)
@@ -121,7 +126,7 @@ fun ViewScreen(m: Model, wide: Boolean) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     if (zoom != 1f) { cam.zoom = (cam.zoom * zoom).coerceIn(1f, cam.maxZoom); if (!drawn) cam.camera?.cameraControl?.setZoomRatio(cam.zoom) }
                     val k = 180.0 / Math.PI / focalNow(size, drawn, cam, m)
-                    if (align) { m.fixAz = (m.fixAz - pan.x * k).toFloat().coerceIn(-180f, 180f); m.fixAlt = (m.fixAlt - pan.y * k).toFloat().coerceIn(-8f, 8f) }
+                    if (align && !looking) { if (pan != Offset.Zero) { m.byHand = true; m.fitted = false }; m.fixAz = (m.fixAz - pan.x * k).toFloat().coerceIn(-180f, 180f); m.fixAlt = (m.fixAlt - pan.y * k).toFloat().coerceIn(-8f, 8f) }
                     else if (drawn) m.compass.pan(-pan.x * k, pan.y * k)
                 }
             }
@@ -147,8 +152,16 @@ fun ViewScreen(m: Model, wide: Boolean) {
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SnackbarHost(snack)
             val pick = m.picked
-            if (align) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledTonalButton({ m.fixAz = 0f; m.fixAlt = 0f }) { Text(stringResource(R.string.reset)) }
+            if (align) FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+                FilledTonalButton({ m.unfix() }, enabled = !looking) { Text(stringResource(R.string.reset)) }
+                FilledTonalButton({
+                    looking = true
+                    scope.launch {
+                        val ok = try { matcher.once(m, cam, lively.value) } finally { looking = false }
+                        snack.currentSnackbarData?.dismiss()
+                        snack.showSnackbar(ctx.getString(if (ok) R.string.fit_ok else R.string.fit_failed))
+                    }
+                }, enabled = !looking) { Text(stringResource(R.string.fit)) }
                 Button({ align = false }) { Text(stringResource(R.string.done)) }
             } else {
                 if (pick != null) Turn(m, pick, size, focal)
@@ -171,7 +184,7 @@ fun ViewScreen(m: Model, wide: Boolean) {
                     }
                 }
                 if (pick != null) PlaceCard(m, pick, say, false, Modifier.widthIn(max = 520.dp)) { m.picked = null }
-                else if (scene != null && !wide) Text(stringResource(R.string.status, say.meters(scene.eye), scene.visible.count { m.shows(it.place) }), color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                else if (scene != null && !wide) Text(stringResource(R.string.status, say.meters(scene.eye), scene.visible.count { m.shows(it.place) }) + if (!drawn && m.fitted) " · " + stringResource(R.string.fitted) else "", color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xB3101E29)).padding(horizontal = 12.dp, vertical = 6.dp))
             }
         }

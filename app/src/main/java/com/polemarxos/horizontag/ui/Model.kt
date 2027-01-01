@@ -70,6 +70,13 @@ class Model(app: Application) : AndroidViewModel(app), LocationListener {
     /** Your own correction of the compass, degrees. Kept until you close the app or travel. */
     var fixAz by mutableFloatStateOf(0f)
     var fixAlt by mutableFloatStateOf(0f)
+    /** Corrects the compass by itself from the mountains in the camera picture. */
+    var autoFit by saved("autoFit", true)
+    /** You moved the line with your finger: that stays until you ask for something else. */
+    var byHand by mutableStateOf(false)
+    /** The line was found in the picture. */
+    var fitted by mutableStateOf(false)
+    fun unfix() { fixAz = 0f; fixAlt = 0f; byHand = false; fitted = false }
 
     val spot: Spot? get() = from?.spot ?: here
     val covered: Boolean get() = spot?.let { s -> Atlas.keyAt(s) in Atlas.BASE || installed.any { Atlas.keyAt(s) in it.tiles } } ?: true
@@ -111,7 +118,7 @@ class Model(app: Application) : AndroidViewModel(app), LocationListener {
     /** For screenshots: no message about the missing compass. */
     var quiet = false
 
-    fun lookFrom(l: Lookout?) { from = l; picked = null; fixAz = 0f; fixAlt = 0f; if (l == null) compass.follow(); compute() }
+    fun lookFrom(l: Lookout?) { from = l; picked = null; unfix(); if (l == null) compass.follow(); compute() }
 
     /** Finds a place anywhere in the data, also hidden or far ones. */
     private var search: Job? = null
@@ -213,7 +220,7 @@ class Model(app: Application) : AndroidViewModel(app), LocationListener {
         val s = Spot(l.latitude, l.longitude); val old = here
         val moved = old?.let { Geo.distance(it, s) } ?: Double.MAX_VALUE
         if (moved < 60) return
-        if (moved > 5000) { fixAz = 0f; fixAlt = 0f }
+        if (moved > 5000) unfix()
         here = s
         if (from == null) compute()
     }

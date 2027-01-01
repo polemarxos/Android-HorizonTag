@@ -178,6 +178,13 @@ fun SettingsScreen(m: Model) {
             }
             Switch(m.colours, { m.colours = it })
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(R.string.set_fit), style = MaterialTheme.typography.titleMedium, color = Color(0xFFEFF4F7))
+                Text(stringResource(R.string.set_fit_note), style = MaterialTheme.typography.bodySmall, color = Muted)
+            }
+            Switch(m.autoFit, { m.autoFit = it })
+        }
         Column {
             Row { Text(stringResource(R.string.set_scale), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Color(0xFFEFF4F7)); Text(if (m.scale > 0) "+${m.scale}%" else "${m.scale}%", color = Amber, fontWeight = FontWeight.SemiBold) }
             Text(stringResource(R.string.set_scale_note), style = MaterialTheme.typography.bodySmall, color = Muted)

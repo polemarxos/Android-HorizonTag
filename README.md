@@ -31,7 +31,7 @@
 - Hold your finger on a spot of the map to see the view from there.
 - Search, photos with the names on them, zoom, works sideways too.
 
-**Names a little off?** Phone compasses have an error. Move the phone in a figure 8, or press **Align** and drag until the yellow line sits on the mountains.
+**Names a little off?** Phone compasses have an error. Hold the phone still for a moment: the app looks for the mountains in the camera picture and corrects it by itself. If they are not clear, press **Align** and drag until the yellow line sits on the mountains.
 
 Camera and location never leave the phone. The internet is used for map pictures, countries you download and new versions of the app. Not for navigation or mountain safety.
 

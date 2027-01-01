@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
-val appVersion = "1.1.0"
-val appVersionCode = 10001
+val appVersion = "1.2.0"
+val appVersionCode = 10002
 val keyPass = rootProject.file("keystore/password.txt").takeIf { it.exists() }?.readText()?.trim()
 android {
     namespace = "com.polemarxos.horizontag"

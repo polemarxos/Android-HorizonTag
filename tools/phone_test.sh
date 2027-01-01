@@ -11,7 +11,7 @@ for x in CAMERA ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION; do adb shell pm gra
 adb emu geo fix 23.7431 37.9819 250; adb logcat -c
 adb shell am start -W -n $P/.ui.MainActivity; sleep 5; shot 1-welcome; tap Start; sleep 4
 for i in 1 2 3 4 5; do adb emu geo fix 23.743$i 37.9819 250; sleep 3; done; shot 2-camera
-tap Align; shot 3-align; tap Done; tap Photo; sleep 3; shot 4-photo; adb shell ls -la /sdcard/Pictures/HorizonTag
+tap Align; shot 3-align; tap Automatic; sleep 3; shot 3b-automatic; tap Done; tap Photo; sleep 3; shot 4-photo; adb shell ls -la /sdcard/Pictures/HorizonTag
 tap Summits; sleep 2; shot 4b-summits; tap Summits; tap Drawn; sleep 3; shot 5-drawn; adb shell input swipe 800 1000 200 1000 400; sleep 2; shot 6-turned
 tap List; sleep 2; shot 7-list; tap Parnitha; shot 8-card; tap "Show me"; sleep 2; shot 9-show
 tap Map; sleep 8; shot 10-map; tap Settings; shot 11-settings

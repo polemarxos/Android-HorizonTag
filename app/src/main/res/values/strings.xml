@@ -32,6 +32,12 @@
     <string name="align">Align</string>
     <string name="photo">Photo</string>
     <string name="align_text">Drag until the yellow line sits on the real mountains.</string>
+    <string name="fit">Automatic</string>
+    <string name="fit_ok">Aligned with the mountains</string>
+    <string name="fit_failed">The mountains are not clear in the picture. Drag the line with your finger.</string>
+    <string name="fitted">aligned</string>
+    <string name="set_fit">Align by itself</string>
+    <string name="set_fit_note">Finds the mountains in the camera picture and corrects the compass. The picture stays on the phone.</string>
     <string name="done">Done</string>
     <string name="reset">Reset</string>
     <string name="compass_low">The compass is off. Move the phone in a figure 8, away from metal.</string>
