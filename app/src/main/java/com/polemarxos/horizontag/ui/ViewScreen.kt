@@ -184,7 +184,7 @@ fun ViewScreen(m: Model, wide: Boolean) {
                     }
                 }
                 if (pick != null) PlaceCard(m, pick, say, false, Modifier.widthIn(max = 520.dp)) { m.picked = null }
-                else if (scene != null && !wide) Text(stringResource(R.string.status, say.meters(scene.eye), scene.visible.count { m.shows(it.place) }) + if (!drawn && m.fitted) " · " + stringResource(R.string.fitted) else "", color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                else if (scene != null && !wide) Text(stringResource(R.string.status, say.meters(scene.eye), scene.visible.count { m.shows(it.place) }) + if (!drawn && m.fitted) "\n✓ " + stringResource(R.string.fitted) else "", color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xB3101E29)).padding(horizontal = 12.dp, vertical = 6.dp))
             }
         }

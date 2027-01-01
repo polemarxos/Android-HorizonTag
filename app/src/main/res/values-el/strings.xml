@@ -35,7 +35,7 @@
     <string name="fit">Αυτόματα</string>
     <string name="fit_ok">Η γραμμή έπεσε πάνω στα βουνά</string>
     <string name="fit_failed">Δεν ξεχωρίζουν καθαρά τα βουνά. Σύρε τη γραμμή με το δάχτυλο.</string>
-    <string name="fitted">ευθυγραμμισμένο</string>
+    <string name="fitted">Ταίριαξε με τα βουνά</string>
     <string name="set_fit">Αυτόματη ευθυγράμμιση</string>
     <string name="set_fit_note">Βρίσκει τα βουνά στην εικόνα της κάμερας και διορθώνει την πυξίδα. Η εικόνα μένει στο κινητό.</string>
     <string name="done">Έτοιμο</string>

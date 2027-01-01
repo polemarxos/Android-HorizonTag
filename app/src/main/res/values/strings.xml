@@ -35,7 +35,7 @@
     <string name="fit">Automatic</string>
     <string name="fit_ok">Aligned with the mountains</string>
     <string name="fit_failed">The mountains are not clear in the picture. Drag the line with your finger.</string>
-    <string name="fitted">aligned</string>
+    <string name="fitted">Matched to the mountains</string>
     <string name="set_fit">Align by itself</string>
     <string name="set_fit_note">Finds the mountains in the camera picture and corrects the compass. The picture stays on the phone.</string>
     <string name="done">Done</string>

@@ -101,7 +101,7 @@ class Screens {
 
     private fun camera() = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<Application>()).grantPermissions(android.Manifest.permission.CAMERA)
     private fun aligning(file: String, font: Float, name: String) { camera(); shoot(file, null, font = font) { it.computeNow(lyc, true); it.compass.point(48.0, 2.0) }
-        compose.onNode(androidx.compose.ui.test.hasContentDescription(name)).performClick(); repeat(12) { compose.mainClock.advanceTimeByFrame() }
+        compose.onNode(androidx.compose.ui.test.hasContentDescription(name)).performClick(); androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); repeat(40) { compose.mainClock.advanceTimeByFrame() }
         compose.onRoot().captureRoboImage("build/shots/$file.png") }
     @Test fun g2() = aligning("g2_align", 1f, "Ευθυγράμμιση")
     @Config(qualifiers = "el-w320dp-h640dp-xhdpi") @Test fun g3() = aligning("g3_small_align", 1.3f, "Ευθυγράμμιση")
